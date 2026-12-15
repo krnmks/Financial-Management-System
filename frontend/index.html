@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>நிதி மேலாண்மை அமைப்பு | Financial Management System</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f6f9;
+            color: #333;
+        }
+        .header {
+            background-color: #1e3a8a;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .container {
+            max-width: 800px;
+            margin: 30px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        h2 {
+            color: #1e3a8a;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 10px;
+        }
+        .status-box {
+            padding: 15px;
+            background-color: #ecfdf5;
+            border-left: 5px solid #10b981;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        th {
+            background-color: #f3f4f6;
+            color: #1e3a8a;
+        }
+        tr:hover {
+            background-color: #f9fafb;
+        }
+        .btn {
+            background-color: #1e3a8a;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn:hover {
+            background-color: #1d4ed8;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>நிதி மேலாண்மை அமைப்பு (Financial Management System)</h1>
+        <p>Ubuntu, Docker & Jenkins மூலம் நிர்வகிக்கப்படுகிறது</p>
+    </div>
+
+    <div class="container">
+        <div class="status-box">
+            <strong>பின்தள நிலை (Backend Status):</strong> 
+            <span id="backend-status">சரிபார்க்கப்படுகிறது...</span>
+        </div>
+
+        <h2>சமீபத்திய நிதி பரிவர்த்தனைகள் (Recent Transactions)</h2>
+        <button class="btn" onclick="fetchTransactions()">தரவை புதுப்பி (Refresh Data)</button>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>விவரம் (Description)</th>
+                    <th>வகை (Type)</th>
+                    <th>தொகை (Amount)</th>
+                </tr>
+            </thead>
+            <tbody id="transaction-data">
+                <tr>
+                    <td colspan="3" style="text-align: center; color: #888;">தரவு எதுவும் இல்லை. Refresh பொத்தானை அழுத்தவும்.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        // Docker Compose-இல் பின்தளம் Port 8000-இல் இயங்குவதால் அதன் URL
+        const API_URL = "http://localhost:8000";
+
+        // API வேலை செய்கிறதா என்று சோதிக்கும் செயல்பாடு
+        async function checkStatus() {
+            try {
+                const response = await fetch(API_URL + "/");
+                const data = await response.json();
+                document.getElementById("backend-status").innerText = data.message;
+                document.getElementById("backend-status").style.color = "#10b981";
+            } catch (error) {
+                document.getElementById("backend-status").innerText = "பின்தளத்துடன் இணைக்க முடியவில்லை!";
+                document.getElementById("backend-status").style.color = "#ef4444";
+            }
+        }
+
+        // மாதிரி நிதி தரவுகளை பின்தளத்திலிருந்து பெறுதல்
+        async function fetchTransactions() {
+            try {
+                const response = await fetch(API_URL + "/transactions");
+                const transactions = await response.json();
+                
+                let tableBody = document.getElementById("transaction-data");
+                tableBody.innerHTML = ""; // பழைய தரவை அழித்தல்
+
+                transactions.forEach(item => {
+                    let row = `<tr>
+                        <td>${item.description}</td>
+                        <td style="color: ${item.type === 'Income' ? 'green' : 'red'}">${item.type}</td>
+                        <td>₹${item.amount}</td>
+                    </tr>`;
+                    tableBody.innerHTML += row;
+                });
+            } catch (error) {
+                alert("தரவை பெறுவதில் பிழை ஏற்பட்டது!");
+            }
+        }
+
+        // பக்கம் லோடானதும் தானாகவே ஸ்டேட்டஸ் பார்க்க
+        checkStatus();
+    </script>
+</body>
+</html>
+

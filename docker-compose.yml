@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  postgres-db:
+    image: postgres:15-alpine
+    container_name: fin_postgres_db
+    restart: always
+    environment:
+      POSTGRES_USER: fin_admin
+      POSTGRES_PASSWORD: SecureFinPassword2026
+      POSTGRES_DB: financial_management
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - fin-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: fin_backend
+    restart: always
+    environment:
+      - DATABASE_URL=postgresql://fin_admin:SecureFinPassword2026@postgres-db:5432/financial_management
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres-db
+    networks:
+      - fin-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: fin_frontend
+    restart: always
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - fin-network
+
+volumes:
+  postgres_data:
+
+networks:
+  fin-network:
+    driver: bridge
+
